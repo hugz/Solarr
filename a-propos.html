@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <title>À propos · Solarr</title>
+    <meta name="description" content="Solarr : comment il fonctionne, ce qu'il fait de vos données (rien ne quitte votre ordinateur), mentions légales.">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" href="assets/solarr.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/solarr.css">
+    <script src="app/theme.js"></script>
+  </head>
+  <body>
+    <main id="app" class="page-texte">
+      <header class="entete"><div class="marque"><img class="logo" src="assets/solarr.svg" alt="">
+        <div><h1>Solarr</h1><p>Production de vos panneaux solaires · <a href="./">retour au tableau de bord</a></p></div></div></header>
+
+      <h2>À propos</h2>
+      <p>Solarr répond à une question : <b>que produisent mes panneaux solaires, et qu'est-ce qu'ils me rapportent ?</b>
+        À partir des compteurs de votre installation (export de Home Assistant, ou fichier <i>solarr.csv</i> préparé
+        à partir d'une autre source) et, si vous l'avez, de la courbe de votre compteur Linky, il calcule heure par
+        heure la production, la part consommée sur place, le surplus envoyé
+        au réseau et l'électricité encore achetée. Il en tire le rendement des panneaux, le taux d'autoconsommation,
+        le taux d'autosuffisance, les économies et le retour sur investissement, et il simule ce
+        qu'apporterait un agrandissement de l'installation ou l'ajout d'une batterie.</p>
+
+      <h3>Vos données ne quittent pas votre ordinateur</h3>
+      <ul>
+        <li>Les fichiers sont lus <b>dans votre navigateur</b>, et tous les calculs y sont faits : rien n'est envoyé à
+          un serveur.</li>
+        <li>Pour vous éviter de tout recommencer, vos réglages et vos mesures horaires (des dates et des kWh, sans n° de
+          compteur) sont gardés <b>dans le stockage de votre navigateur</b>, sur votre appareil seulement. Les fichiers
+          eux-mêmes ne sont pas conservés. Le bouton <i>Effacer mes données de ce navigateur</i> (onglet
+          <i>Réglages</i>) les supprime.</li>
+        <li><b>Aucun cookie, aucune mesure d'audience, aucune publicité, aucun service tiers</b> : la police, les
+          icônes, les prix et les calendriers sont hébergés avec le site.</li>
+        <li>Seule exception, <b>facultative</b> : si vos mesures viennent d'une autre source (onduleur, autre compteur),
+          Solarr propose un texte à donner à une IA de votre choix, avec vos fichiers, pour obtenir un fichier
+          <i>solarr.csv</i>. Par ce chemin, <b>vos fichiers sont envoyés à ce service d'IA</b> (pas à Solarr) ; Solarr lit
+          ensuite le fichier obtenu dans votre navigateur, comme les autres.</li>
+      </ul>
+
+      <h3>D'où viennent les prix</h3>
+      <ul>
+        <li>Chaque kWh qui n'a pas été acheté est compté au prix de votre contrat à cette heure-là (heures creuses ou
+          pleines, couleur du jour Tempo, jour EJP, week-end…), avec les changements de prix à leur date.</li>
+        <li>Tarifs réglementés d'EDF (Base, HP/HC, Tempo) : historique officiel de la Commission de régulation de
+          l'énergie, <a href="https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels" rel="noopener">publié sur data.gouv.fr</a>.</li>
+        <li>Offres de marché (Zen Estival, Zen Week-End, Zen Week-End Plus) : grilles de prix publiées par EDF, saisies
+          à la main ; EJP : relevés publiés (option fermée aux nouveaux clients depuis 1998).</li>
+        <li>Couleurs des jours Tempo : RTE (et <a href="https://www.api-couleur-tempo.fr" rel="noopener">api-couleur-tempo.fr</a>
+          en secours) ; jours EJP : EDF, relevés par <a href="https://jourtempo.fr" rel="noopener">jourtempo.fr</a>.
+          Mise à jour automatique plusieurs fois par jour.</li>
+        <li>Autre fournisseur : le prix moyen du kWh que vous indiquez.</li>
+      </ul>
+
+      <h3>Limites</h3>
+      <p>Les résultats valent ce que valent les compteurs : une heure où un compteur manque n'est pas comptée, et un
+        capteur qui se trompe fausse le calcul (les dates d'un compteur peuvent être limitées dans l'assistant). Les
+        économies ne comptent pas l'abonnement (les panneaux ne le changent pas), ni les remises ou promotions. La simulation d'un agrandissement
+        suppose que les nouveaux panneaux produisent comme les anciens et que la maison consomme pareil : c'est un ordre
+        de grandeur, pas un devis.</p>
+
+      <h3>Code source et remerciements</h3>
+      <p>Solarr est un logiciel libre, sous licence MIT : <a href="https://github.com/hugz/Solarr" rel="noopener">code
+        source sur GitHub</a>, où signaler un problème ou proposer une amélioration. Police Source Sans 3 (licence SIL
+        OFL 1.1), icônes Material Symbols (licence Apache 2.0).</p>
+
+      <h3>Mentions légales</h3>
+      <p>Site personnel, non commercial, édité par un particulier (article 6, III, 2 de la loi n° 2004-575 du 21 juin
+        2004 pour la confiance dans l'économie numérique). Contact : par le
+        <a href="https://github.com/hugz/Solarr/issues" rel="noopener">dépôt du projet</a>.<br>
+        Hébergement : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis
+        (<a href="https://github.com" rel="noopener">github.com</a>).</p>
+    </main>
+  </body>
+</html>

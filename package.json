@@ -1,0 +1,13 @@
+{
+  "name": "solarr",
+  "version": "0.1.0",
+  "description": "Solarr : production, rendement, autoconsommation et retour sur investissement de panneaux solaires, calcul dans le navigateur",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/",
+    "serveur": "node outils/serveur.mjs --port 8080"
+  }
+}

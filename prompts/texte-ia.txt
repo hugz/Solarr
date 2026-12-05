@@ -1,0 +1,50 @@
+version 2 · 2026-12-04
+
+Je joins jusqu'à 3 fichiers exportés de différentes sources (onduleur, Enedis, EDF, Home Assistant, compteur d'énergie…) :
+- la production de mes panneaux solaires ;
+- l'énergie soutirée du réseau (ce qu'Enedis appelle « consommation ») ;
+- l'énergie injectée sur le réseau.
+Une même source peut contenir plusieurs de ces données.
+
+Fusionne-les en un seul fichier CSV au format Solarr.
+
+Méthode : utilise ton outil d'analyse de données (exécution de code Python) pour lire chaque fichier en entier. Ne recopie pas les données à la main et n'invente aucune valeur.
+
+Format attendu :
+- Séparateur virgule, point décimal, encodage UTF-8, une ligne d'en-tête.
+- Colonnes, dans cet ordre : date,production_kwh,soutirage_kwh,injection_kwh
+- date : heure locale de Paris au format AAAA-MM-JJTHH:MM, au début de chaque heure. Chaque date n'apparaît qu'une fois.
+- Chaque valeur est l'énergie de l'heure en kWh, arrondie à 4 décimales.
+- Une case vide signifie « inconnu ». N'écris jamais 0 à la place d'une valeur inconnue.
+
+Règles de conversion :
+- Identifie dans chaque fichier quelle colonne ou quelle entité correspond à quelle donnée. Ne me pose la question que si c'est vraiment ambigu.
+- Agrège au pas horaire. Si un fichier est seulement journalier, signale-le.
+- Courbe Enedis ou EDF à 30 minutes : les valeurs sont des puissances moyennes en W. Convertis chaque valeur en énergie (W × 0,5 h ÷ 1000 = kWh), puis additionne les 2 demi-heures de chaque heure.
+- Autres puissances (W ou kW) : intègre-les dans le temps pour obtenir des kWh.
+- Compteurs cumulés : calcule la différence entre deux relevés. Une baisse suivie d'une remontée au niveau précédent est un défaut de relevé : ignore le relevé bas. Une baisse durable est une remise à zéro : reprends le calcul à partir de la nouvelle valeur.
+- Convertis les Wh en kWh. Les horodatages en UTC (suffixe Z) doivent être convertis en heure de Paris.
+- Changements d'heure : le jour du passage à l'heure d'hiver (octobre), additionne les deux heures 02:00 en une seule ligne 02:00. Le jour du passage à l'heure d'été (mars), l'heure 02:00 n'existe pas : n'écris pas de ligne pour elle.
+- Ignore les valeurs non numériques (unavailable, unknown…).
+- Trie par date.
+
+Traitement des trous entre deux relevés (applique ces règles sans me poser la question) :
+- Home Assistant et beaucoup d'appareils n'enregistrent une valeur que lorsqu'elle change. Un compteur immobile n'est donc pas forcément en panne.
+- Un capteur est « actif » à une heure donnée si son compteur a progressé dans les 24 h qui l'entourent.
+- Trou où le compteur a augmenté de 0,02 kWh au plus (arrondi d'affichage) : traite-le comme un compteur immobile et répartis cette hausse uniformément sur les heures du trou.
+- Production immobile :
+  - trou de moins de 24 h : 0 pour chaque heure (nuits, temps couvert) ;
+  - trou de 24 h ou plus : laisse vide, c'est une panne du capteur.
+- Injection ou soutirage immobile, quelle que soit la durée :
+  - 0 pour chaque heure où au moins un autre capteur est actif (ne rien injecter pendant des jours en hiver est normal) ;
+  - vide pour les heures où aucun autre capteur n'est actif (panne générale ou absence de données).
+- Trou de plus d'une heure où le compteur a augmenté de plus de 0,02 kWh : laisse vides les heures concernées, ne répartis rien.
+- En dehors de la période couverte par une donnée, laisse la colonne vide.
+
+Contrôle de vraisemblance :
+- Signale toute valeur horaire très supérieure aux maximums habituels de sa colonne (par exemple plus de 3 fois le 99e centile) et laisse-la vide.
+- Signale toute période de plus de 7 jours où la production est vide ou nulle en journée.
+
+Avant de me donner le fichier, affiche un résumé : période de chaque donnée et période commune, nombre de lignes, totaux de production, de soutirage et d'injection en kWh, nombre et pourcentage d'heures vides par colonne dans la période commune, longs trous détectés et règle appliquée (0 ou vide), valeurs écartées, et les colonnes ou entités d'origine utilisées.
+
+Donne-moi ensuite le fichier solarr.csv à télécharger.

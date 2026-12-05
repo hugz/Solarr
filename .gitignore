@@ -1,0 +1,30 @@
+# Dépôt de Solarr : le site (app/, moteur/, css/, assets/), son serveur, ses tests.
+# Les données d'un visiteur restent dans son navigateur : aucun fichier de mesures ici.
+
+# Consignes pour Claude Code (règles du code, installation) : gardées en local, jamais publiées
+CLAUDE.md
+CLAUDE.local.md
+
+# Secrets : filet de sécurité
+secrets.env
+*.env
+.env*
+*.key
+*.token
+
+# Exports de compteurs (Home Assistant, Linky) : jamais dans git
+*.zip
+*.csv
+
+# Node
+node_modules/
+
+# Divers
+*.log
+*.tmp
+*.bak
+*~
+
+# Déploiement : le vrai docker-compose.yaml vit dans le dossier de la stack, pas ici
+docker-compose.yaml
+/donnees/

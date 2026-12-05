@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Solarr</title>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6a5e"/>
+      <stop offset=".5" stop-color="#ff9a4d"/>
+      <stop offset="1" stop-color="#ffd25e"/>
+    </linearGradient>
+    <linearGradient id="astre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#f6a13b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="248" fill="url(#fond)"/>
+  <circle cx="256" cy="256" r="194" fill="#1b1e25"/>
+  <path transform="translate(256 294) scale(.9) translate(-256 -266)"
+        d="M318 198 C 306 166, 270 152, 236 156 C 196 161, 172 186, 180 218 C 189 254, 250 258, 282 274
+           C 318 292, 334 318, 318 346 C 302 372, 262 380, 226 372 C 202 366, 186 352, 178 334"
+        fill="none" stroke="#ffffff" stroke-width="51" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(256 140) scale(.75)" stroke-linecap="round">
+    <path stroke="#1b1e25" stroke-width="26"
+          d="M0 -74v20M0 54v20M-74 0h20M54 0h20M-52 -52l14 14M38 38l14 14M52 -52l-14 14M-38 38l-14 14"/>
+    <path stroke="url(#astre)" stroke-width="16"
+          d="M0 -74v20M0 54v20M-74 0h20M54 0h20M-52 -52l14 14M38 38l14 14M52 -52l-14 14M-38 38l-14 14"/>
+    <circle r="38" fill="url(#astre)" stroke="#1b1e25" stroke-width="12" paint-order="stroke"/>
+  </g>
+</svg>
