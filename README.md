@@ -1,6 +1,6 @@
 # Solarr
 
-**Production de vos panneaux solaires.**
+**Production de vos panneaux solaires.** À utiliser en ligne : **[hugz.github.io/Solarr](https://hugz.github.io/Solarr/)**.
 
 Que produisent mes panneaux, et qu'est-ce qu'ils me rapportent ? Solarr reprend, heure par heure, ce qu'ont mesuré
 les compteurs de l'installation et en tire :
@@ -76,6 +76,11 @@ sont lus sur place, **rien n'est envoyé à un serveur**.
 Les fichiers eux-mêmes ne sont jamais conservés : l'app n'en garde que les mesures horaires (dates et kWh, sans n° de
 compteur) et les réglages, dans le stockage de votre navigateur, pour les retrouver à la visite suivante. Un bouton
 de l'onglet *Réglages* les efface. Le serveur ne contient que le code du site.
+
+## En ligne
+
+**[hugz.github.io/Solarr](https://hugz.github.io/Solarr/)** : publié par GitHub Pages
+(`.github/workflows/publication.yml` : tests, mise à jour des données publiques toutes les 6 h, publication).
 
 ## Installation chez soi
 
