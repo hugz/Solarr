@@ -77,7 +77,7 @@ export function debutProduction(a) {
 export function ajouterFichier(a, nom, octets, zone = null) {
   const r = lireFichier(nom, octets);
   if (r.erreur) {
-    a.fichiers.push({ nom, erreur: r.erreur });
+    a.fichiers.push({ nom, erreur: r.erreur, zone });
     return;
   }
   if (r.compteurs.some((c) => c.origine === "solarr") && a.compteurs.some((c) => c.origine === "solarr")) {
@@ -94,14 +94,14 @@ function integrer(a, nom, r, zone) {
     if (c.origine === "linky" && zone !== "reseau") messages.push("La courbe du Linky mesure la consommation depuis le réseau : classée dans cette zone.");
     else a.roles[c.id] = zone;
   } else if (zone && r.compteurs.length > 1) {
-    messages.push("Plusieurs compteurs dans ce fichier : chacun est classé d'après son nom ; vérifiez leur rôle.");
+    messages.push("Plusieurs compteurs dans ce fichier : chacun est classé d'après son nom, à son étape ; vérifiez leur rôle.");
   }
   for (const c of r.compteurs) {
     const deja = a.compteurs.find((x) => x.id === c.id);
     if (deja) deja.serie = fusionner(deja.serie, c.serie);
     else a.compteurs.push(c);
   }
-  a.fichiers.push({ nom, format: r.format, compteurs: r.compteurs.map((c) => c.id), messages });
+  a.fichiers.push({ nom, format: r.format, compteurs: r.compteurs.map((c) => c.id), messages, zone });
 }
 
 /** Réponse à « Remplacer les données Solarr existantes ? ». Oui : les compteurs « solarr » sont retirés (leur rôle et
@@ -201,8 +201,7 @@ export function reglagesSaisis(a) {
 // --- Écrans -------------------------------------------------------------------------------------------------
 
 function etapes(n) {
-  const noms = ["Fichiers", "Panneaux", "Prix du kWh"];
-  return `<p class="etapes">${noms.map((x, i) => (i + 1 === n ? `<b>${i + 1}. ${x}</b>` : `${i + 1}. ${x}`)).join(" → ")}</p>`;
+  return `<p class="etapes">${NOMS_ETAPES.map((x, i) => (i + 1 === n ? `<b>${i + 1}. ${x}</b>` : `${i + 1}. ${x}`)).join(" → ")}</p>`;
 }
 
 function navigation(retour, suivant) {
@@ -272,53 +271,60 @@ function ligneCompteur(a, c, calendrier) {
   </div>`;
 }
 
-/** Les trois zones de dépôt : [rôle, titre, précision]. */
+/** Les trois fichiers, une étape chacun (1 à 3) : rôle, titre, précision, sources acceptées, où les trouver,
+ * conséquence s'il manque (null : indispensable). */
 export const ZONES = [
-  ["production", "Production solaire", "indispensable"],
-  ["injection", "Injection dans le réseau (surplus)", "facultatif : autoconsommation et économies"],
-  ["reseau", "Consommation depuis le réseau (soutirage)", "facultatif : consommation de la maison et autosuffisance"],
+  { role: "production", titre: "Production solaire", precision: "indispensable", sources: ["Home Assistant", "Solarr"],
+    ou: () => [`<b>Home Assistant</b> : ${FORMATS[0].aide}`], manque: null },
+  { role: "injection", titre: "Injection dans le réseau (surplus)", precision: "facultatif : autoconsommation et économies",
+    sources: ["Home Assistant", "Solarr"], ou: () => [`<b>Home Assistant</b> : ${FORMATS[0].aide}`],
+    manque: "Sans <b>injection</b> (surplus envoyé au réseau), Solarr ne montre que la production et le rendement : ni autoconsommation, ni économies." },
+  { role: "reseau", titre: "Consommation depuis le réseau (soutirage)", precision: "facultatif : consommation de la maison et autosuffisance",
+    sources: ["Home Assistant", "EDF", "Enedis", "Solarr"],
+    ou: () => [`<b>Home Assistant</b> (compteur général) : ${FORMATS[0].aide}`,
+      "<b>EDF</b> (mesurée par le Linky) : <i>Ma consommation</i> → télécharger les données, puis prendre dans le zip le fichier <b>mes-puissances-atteintes-30min.csv</b>.",
+      "<b>Enedis</b> (la même chose, quel que soit le fournisseur) : fichier <b>conso-courbe-30min_….csv</b>."],
+    manque: "Sans <b>consommation depuis le réseau</b> (Linky ou compteur général), pas d'autosuffisance : la consommation de la maison reste inconnue." },
 ];
+/** Étapes de l'assistant : les trois fichiers, puis les panneaux et les prix. */
+const NOMS_ETAPES = ["Production", "Injection", "Consommation", "Panneaux", "Prix du kWh"];
+export const ETAPE_PANNEAUX = 4, ETAPE_PRIX = 5;
 
-function zoneFichiers(a, calendrier, [role, titre, precision]) {
-  const ici = a.compteurs.filter((c) => roleDe(a, c) === role);
-  return `<div class="zone-fichiers zone-${role}">
-    <h3><span class="pastille"></span>${titre} <small>${precision}</small></h3>
-    ${ici.length ? `<div class="compteurs">${ici.map((c) => ligneCompteur(a, c, calendrier)).join("")}</div>` : ""}
-    <label class="depot compact" data-depot="${role}">${icone("fichier")}<span><b>${ici.length ? "Ajouter un fichier" : "Choisir un fichier"}</b> ou le glisser ici</span>
-      <input type="file" accept=".csv,text/csv" multiple data-champ="a-fichiers#${role}" aria-label="Fichier : ${titre}"></label>
-  </div>`;
-}
+const sourceHtml = (x) => (x === "Solarr" ? "<span>Solarr <small>(depuis une IA)</small></span>" : `<span>${x}</span>`);
 
-function etapeFichiers(a, calendrier, prompt) {
-  const lus = a.fichiers.map((x) => (x.erreur ? alerte("erreur", f.esc(x.erreur))
+/** Étape n (1 à 3) : le dépôt d'un des trois fichiers. */
+function etapeFichier(a, calendrier, prompt, n) {
+  const z = ZONES[n - 1];
+  const ici = a.compteurs.filter((c) => roleDe(a, c) === z.role);
+  const ignores = a.compteurs.filter((c) => roleDe(a, c) === "ignore");
+  // Messages des fichiers déposés à cette étape seulement
+  const lus = a.fichiers.filter((x) => x.zone === z.role).map((x) => (x.erreur ? alerte("erreur", f.esc(x.erreur))
     : alerte("succes", `<b>${f.esc(x.format === "Home Assistant" || x.format === NOM_FORMAT ? x.nom : "Courbe du Linky")}</b> (${f.esc(x.format === NOM_FORMAT ? "Solarr (IA)" : x.format)})${x.remplace ? ", données Solarr remplacées" : ""} : ${x.compteurs.map((id) => f.esc(a.compteurs.find((c) => c.id === id)?.nom ?? id)).join(", ")}`
       + (x.messages.length ? `<br><small>${x.messages.map(f.esc).join("<br>")}</small>` : "")))).join("");
-  const roles = a.compteurs.map((c) => roleDe(a, c));
-  const ignores = a.compteurs.filter((c) => roleDe(a, c) === "ignore");
-  const manque = [];
-  if (!roles.includes("production")) manque.push(alerte("attention", "Il manque la <b>production solaire</b> : c'est le seul fichier indispensable."));
-  else {
-    if (!roles.includes("injection")) manque.push(alerte("info", "Sans <b>injection</b> (surplus envoyé au réseau), Solarr ne montre que la production et le rendement : ni autoconsommation, ni économies."));
-    if (!roles.includes("reseau")) manque.push(alerte("info", "Sans <b>consommation depuis le réseau</b> (Linky ou compteur général), pas d'autosuffisance : la consommation de la maison reste inconnue."));
-  }
-  return `<section class="cadre"><h2>Vos fichiers</h2>
-    <div class="sources" aria-label="Sources acceptées"><span>Home Assistant</span><span>EDF</span><span>Enedis</span><span>Solarr <small>(depuis une IA)</small></span></div>
-    <div class="zones">${ZONES.map((z) => zoneFichiers(a, calendrier, z)).join("")}</div>
+  const manque = ici.length ? "" : z.manque ? alerte("info", z.manque)
+    : a.compteurs.length ? alerte("attention", "Il manque la <b>production solaire</b> : c'est le seul fichier indispensable.") : "";
+  const suivant = n === 1 ? bouton("Suivant", "a-etape", { type: "primaire", valeur: 2, ico: "suivant", inactif: !ici.length })
+    : bouton(ici.length ? "Suivant" : "Passer cette étape", "a-etape", { type: "primaire", valeur: n + 1, ico: "suivant" });
+  return `<section class="cadre"><h2>${z.titre} <small class="precision">${z.precision}</small></h2>
+    <div class="sources" aria-label="Sources acceptées">${z.sources.map(sourceHtml).join("")}</div>
+    <div class="zone-fichiers zone-${z.role}">
+      ${ici.length ? `<div class="compteurs">${ici.map((c) => ligneCompteur(a, c, calendrier)).join("")}</div>` : ""}
+      <label class="depot compact" data-depot="${z.role}">${icone("fichier")}<span><b>${ici.length ? "Ajouter un fichier" : "Choisir un fichier"}</b> ou le glisser ici</span>
+        <input type="file" accept=".csv,text/csv" multiple data-champ="a-fichiers#${z.role}" aria-label="Fichier : ${z.titre}"></label>
+    </div>
     ${ignores.length ? `<div class="zone-fichiers"><h3>Ignorés</h3><div class="compteurs">${ignores.map((c) => ligneCompteur(a, c, calendrier)).join("")}</div></div>` : ""}
     ${a.attente ? alerte("attention", `<b>Remplacer les données Solarr existantes ?</b> ${f.esc(a.attente.nom)} est un fichier Solarr, et des données Solarr sont déjà là. Remplacer : elles sont retirées et ce fichier prend leur place (rôles et dates choisis gardés). Annuler : rien ne change.<div class="boutons-confirmation">${bouton("Remplacer", "a-remplacer", { type: "primaire", valeur: "oui" })}${bouton("Annuler", "a-remplacer", { valeur: "non" })}</div>`) : ""}
     ${lus ? `<div class="messages-fichiers">${lus}</div>` : ""}
-    ${a.compteurs.length ? manque.join("") : ""}
-    <h4>Où trouver ces fichiers ?</h4>
-    <ul class="formats">
-      <li><b>Home Assistant</b> (production, injection, compteur général) : ${FORMATS[0].aide}</li>
-      <li><b>EDF</b> (consommation depuis le réseau, mesurée par le Linky) : <i>Ma consommation</i> → télécharger les données, puis prendre dans le zip le fichier <b>mes-puissances-atteintes-30min.csv</b>.</li>
-      <li><b>Enedis</b> (la même chose, quel que soit le fournisseur) : fichier <b>conso-courbe-30min_….csv</b>.</li>
-    </ul>
-    ${legende("Un fichier qui contient plusieurs compteurs (export Home Assistant, fichier Solarr) est réparti tout seul dans les bonnes zones ; vérifiez le rôle de chacun. Un nouvel export d'un compteur déjà déposé complète le précédent.")}
-    ${panneauIa(prompt)}
-    ${legende(`${icone("cadenas")} Vos données ne quittent pas votre ordinateur : les fichiers sont lus et les calculs faits dans votre navigateur, rien n'est envoyé à un serveur. Seules les mesures heure par heure (sans n° de compteur ni nom) sont gardées, dans ce navigateur, pour la prochaine visite.`)}
+    ${manque}
+    <h4>Où trouver ce fichier ?</h4>
+    <ul class="formats">${z.ou().map((x) => `<li>${x}</li>`).join("")}</ul>
+    ${legende(n === 1
+      ? "Un fichier qui contient plusieurs compteurs (export Home Assistant, fichier Solarr) est réparti tout seul : les autres compteurs se retrouvent aux étapes Injection et Consommation, où vous pourrez vérifier leur rôle. Un nouvel export d'un compteur déjà déposé complète le précédent."
+      : "Si votre export Home Assistant ou votre fichier Solarr contenait déjà ce compteur, il est déjà ici : vérifiez son rôle. Un nouvel export d'un compteur déjà déposé complète le précédent.")}
+    ${n === 1 ? panneauIa(prompt) : ""}
+    ${n === 1 ? legende(`${icone("cadenas")} Vos données ne quittent pas votre ordinateur : les fichiers sont lus et les calculs faits dans votre navigateur, rien n'est envoyé à un serveur. Seules les mesures heure par heure (sans n° de compteur ni nom) sont gardées, dans ce navigateur, pour la prochaine visite.`) : ""}
   </section>
-  ${navigation(null, bouton("Suivant", "a-etape", { type: "primaire", valeur: 2, ico: "suivant", inactif: !roles.includes("production") }))}`;
+  ${navigation(n === 1 ? null : n - 1, suivant)}`;
 }
 
 /** Puissance ajoutée par l'étape i (kWc) : les réglages gardent la puissance totale de chaque étape. */
@@ -350,7 +356,7 @@ function etapePanneaux(a, calendrier) {
     ${bloquants.map((p) => alerte("erreur", f.esc(p))).join("")}
     ${a.panneaux.some((e) => e.kwc > KWC_PLAUSIBLE) ? alerte("attention", phraseWc(a.panneaux.find((e) => e.kwc > KWC_PLAUSIBLE).kwc)) : ""}
   </section>
-  ${navigation(1, bouton("Suivant", "a-etape", { type: "primaire", valeur: 3, ico: "suivant", inactif: bloquants.length > 0 }))}`;
+  ${navigation(3, bouton("Suivant", "a-etape", { type: "primaire", valeur: ETAPE_PRIX, ico: "suivant", inactif: bloquants.length > 0 }))}`;
 }
 
 function tableauPrix(cle, liste, calendrier) {
@@ -418,14 +424,15 @@ function etapePrix(a, calendrier, dispo) {
     <div class="tableau-etapes prix">${tableauPrix("vente", a.vente, calendrier)}</div></div>
     ${problemes.map((p) => alerte("erreur", f.esc(p))).join("")}
   </section>
-  ${navigation(2, bouton("Voir ma production", "a-terminer", { type: "primaire", ico: "valider", inactif: problemes.length > 0 }))}`;
+  ${navigation(ETAPE_PANNEAUX, bouton("Voir ma production", "a-terminer", { type: "primaire", ico: "valider", inactif: problemes.length > 0 }))}`;
 }
 
 /** L'assistant entier. `dispo` : grilles connues ({offre: [kVA…]}), null tant qu'on ne les connaît pas. */
 export function vueAssistant(a, calendrier, prompt = null, dispo = null) {
-  const contenu = a.etape === 1 ? etapeFichiers(a, calendrier, prompt) : a.etape === 2 ? etapePanneaux(a, calendrier) : etapePrix(a, calendrier, dispo);
+  const contenu = a.etape <= ZONES.length ? etapeFichier(a, calendrier, prompt, a.etape) : a.etape === ETAPE_PANNEAUX ? etapePanneaux(a, calendrier) : etapePrix(a, calendrier, dispo);
   return `<div class="assistant">
     <header class="entete"><div class="marque"><img class="logo" src="assets/solarr.svg" alt="">
       <div><h1>Solarr</h1><p>Ce que produisent mes panneaux solaires, et ce qu'ils me rapportent</p></div></div></header>
+    ${a.etape === 1 ? `<p class="accroche">Solarr, le simulateur de rentabilité et d'agrandissement de votre installation solaire.</p>` : ""}
     ${etapes(a.etape)}${contenu}</div>`;
 }

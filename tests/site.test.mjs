@@ -18,7 +18,8 @@ test("la page précharge tous les modules, sans script en ligne", () => {
   const page = readFileSync(ici("index.html"), "utf-8");
   const modules = publies.filter((f) => f.endsWith(".js") && !["app/main.js", "app/theme.js"].includes(f));
   assert.deepEqual(modules.filter((m) => !page.includes(`href="${m}"`)), []);
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(page), "pas de script en ligne");
+  // Seule exception : la description JSON-LD pour les moteurs de recherche (des données, jamais exécutées).
+  assert.ok(!/<script(?![^>]*\b(src=|type="application\/ld\+json"))[^>]*>/.test(page), "pas de script en ligne");
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(readFileSync(ici("a-propos.html"), "utf-8")));
 });
 

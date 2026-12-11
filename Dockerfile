@@ -11,7 +11,7 @@ ENV NODE_ENV=production \
 WORKDIR /app
 
 # Le site (publié tel quel) et les deux outils du serveur
-COPY package.json index.html a-propos.html LICENSE ./
+COPY package.json index.html a-propos.html sitemap.xml LICENSE ./
 COPY app/ app/
 COPY moteur/ moteur/
 COPY offres/ offres/

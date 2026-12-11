@@ -22,6 +22,9 @@ import { ongletSynthese } from "./synthese.js";
 import * as tableau from "./tableau.js";
 
 const app = document.getElementById("app");
+// Présentation écrite dans index.html (lisible sans JavaScript) : montrée sous l'assistant seulement.
+const presentation = document.getElementById("presentation");
+presentation?.remove();
 const PIED = '<footer class="pied"><a href="a-propos.html">À propos</a> · Vos données ne quittent pas votre ordinateur · '
   + '<a href="https://github.com/hugz/Solarr" rel="noopener">Code source</a> (licence MIT)</footer>';
 
@@ -107,6 +110,7 @@ function afficher() {
   const focus = reperer(document.activeElement);
   etat.graphiques.clear();
   app.innerHTML = `<div class="vue">${etat.vue === "assistant" ? assistant.vueAssistant(etat.a, etat.calendrier, etat.prompt, etat.dispo) : vueTableau()}</div>${PIED}`;
+  if (presentation && etat.vue === "assistant") app.querySelector(".pied").before(presentation);
   for (const det of app.querySelectorAll("details[data-depliant]")) {
     if (etat.ouverts[det.dataset.depliant]) det.open = true;
   }
@@ -205,7 +209,7 @@ const actions = {
   "a-etape": (v) => {
     etat.a.etape = Number(v);
     etat.calendrier = null;
-    if (etat.a.etape === 3 && !etat.dispo) donnees.disponibles().then((d) => { etat.dispo = d; afficher(); });
+    if (etat.a.etape === assistant.ETAPE_PRIX && !etat.dispo) donnees.disponibles().then((d) => { etat.dispo = d; afficher(); });
     afficher();
     haut();
   },

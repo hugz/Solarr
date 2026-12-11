@@ -193,6 +193,7 @@ select:hover, input:hover { border-color: var(--doux); }
 
 /* ---------- Assistant ---------- */
 .assistant { width: 100%; max-width: 760px; margin: 0 auto; display: grid; gap: 1rem; }
+.accroche { margin: .6rem 0 .8rem; font-size: 2.3rem; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-align: center; text-wrap: balance; }
 .etapes { text-align: center; font-size: .875rem; color: var(--doux); margin: -.3rem 0 0; }
 .etapes b { color: var(--doux); }
 .navigation { display: flex; justify-content: center; gap: 1rem; }.depot { display: grid; gap: .6rem; justify-items: center; text-align: center; padding: 1.4rem 1rem; border-radius: 8px;
@@ -273,6 +274,14 @@ table.tableau { border-collapse: collapse; width: 100%; font-size: .875rem; }
 .choix-unite { width: 10rem; }.pied { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--bord); text-align: center; font-size: .85rem;
   color: var(--doux); }
 .pied a { color: var(--doux); }
+.presentation { max-width: 760px; margin: 3rem auto 0; color: var(--doux); line-height: 1.55; }
+.presentation h2 { font-size: 1.35rem; color: var(--texte); }
+.presentation h3 { font-size: 1.1rem; color: var(--texte); margin-top: 1.4rem; }
+.presentation b { color: var(--texte); font-weight: 600; }
+.presentation details { border-top: 1px solid var(--bord); }
+.presentation summary { cursor: pointer; padding: .6rem 0; color: var(--texte); }
+.presentation summary:hover { color: var(--primaire); }
+.presentation details p { margin: 0 0 .8rem; }
 .page-texte { max-width: 860px; }
 .page-texte .entete { display: block; margin-bottom: 1.5rem; }
 .page-texte h3 { margin-top: 1.6rem; }
@@ -381,6 +390,7 @@ table.tableau { border-collapse: collapse; width: 100%; font-size: .875rem; }
   #app { padding: .75rem 1rem 6.5rem; }
   .entete { padding: .85rem .95rem 1rem; border-radius: 14px; }
   .marque { gap: 11px; }
+  .accroche { font-size: 1.55rem; }
   .logo { width: 40px; height: 40px; }
   .marque h1 { font-size: 1.6rem; }
   .marque p { font-size: .8rem; }
@@ -445,7 +455,7 @@ table.tableau { border-collapse: collapse; width: 100%; font-size: .875rem; }
   border: 1px solid color-mix(in srgb, var(--primaire) 45%, transparent);
   background: color-mix(in srgb, var(--primaire) 12%, transparent); }
 .sources small { font-weight: 400; color: var(--doux); }
-.zones { display: grid; gap: 1.1rem; }
+.cadre h2 .precision { display: block; margin-top: .3rem; font-size: .9rem; font-weight: 400; line-height: 1.35; color: var(--doux); }
 .zone-fichiers { display: grid; gap: .7rem; padding: 1rem 1.1rem; border: 1px solid var(--bord-carte); border-left: 4px solid var(--zone);
   border-radius: 10px; background: var(--panneau); }
 .zone-production { --zone: #f2a516; }

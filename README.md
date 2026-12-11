@@ -38,7 +38,8 @@ Fichiers acceptés (l'app reconnaît le format au dépôt, plusieurs fichiers à
 À chaque heure, l'achat au réseau vient du Linky s'il est là, sinon du compteur de Home Assistant. Une heure où un
 compteur manque n'est pas comptée ; la part des heures mesurées est affichée.
 
-À l'ouverture, un assistant en trois écrans : **les fichiers**, **les panneaux** (date de mise en service, puissance
+À l'ouverture, un assistant en cinq écrans : un par fichier (**la production solaire**, puis **l'injection** et
+**la consommation depuis le réseau**, qu'on peut passer), **les panneaux** (date de mise en service, puissance
 en Wc, coût ; une ligne par agrandissement) et **les prix** : le contrat d'électricité (une ligne par changement
 d'offre ou de puissance) et le prix de vente du surplus. Tout se modifie ensuite depuis l'onglet *Réglages*.
 

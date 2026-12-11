@@ -6,10 +6,37 @@
     <!-- Protections du navigateur (l'hébergeur ne permet pas de les envoyer en en-têtes) : rien d'autre que ce site -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
-    <title>Solarr · production de vos panneaux solaires</title>
+    <title>Solarr · simulateur de rentabilité de vos panneaux solaires</title>
     <meta name="description" content="Ce que produisent vos panneaux solaires et ce qu'ils vous rapportent : rendement, autoconsommation, autoproduction, retour sur investissement, simulation d'un agrandissement. Calcul dans votre navigateur, vos données ne quittent pas votre ordinateur.">
+    <meta name="google-site-verification" content="KZG1pw_mxjbNc3-hp1YCQXw3OD_VLKoTe0BNXiKTHOk">
+    <link rel="canonical" href="https://hugz.github.io/Solarr/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Solarr">
+    <meta property="og:title" content="Solarr · simulateur de rentabilité de vos panneaux solaires">
+    <meta property="og:description" content="Vos panneaux solaires sont-ils rentables ? Autoconsommation, économies, retour sur investissement, agrandissement ou batterie, calculés avec vos vraies mesures, sans que vos données quittent votre ordinateur.">
+    <meta property="og:url" content="https://hugz.github.io/Solarr/">
+    <meta property="og:image" content="https://hugz.github.io/Solarr/assets/solarr-512.png">
+    <meta name="twitter:card" content="summary">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Solarr",
+        "url": "https://hugz.github.io/Solarr/",
+        "description": "Production, autoconsommation, économies et retour sur investissement de panneaux solaires, calculés dans le navigateur avec les mesures réelles de l'installation ; simulation d'un agrandissement ou d'une batterie.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Tous (navigateur web)",
+        "inLanguage": "fr",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "license": "https://opensource.org/licenses/MIT"
+      }
+    </script>
     <meta name="color-scheme" content="dark light">
     <link rel="icon" href="assets/solarr.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/solarr-512.png" type="image/png">
+    <link rel="apple-touch-icon" href="assets/solarr-512.png">
     <link rel="preload" href="assets/police/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/solarr.css">
     <script src="app/theme.js"></script>
@@ -69,5 +96,41 @@
   </head>
   <body>
     <main id="app"><noscript><p style="padding:2rem">Solarr a besoin de JavaScript : tout le calcul se fait dans votre navigateur.</p></noscript></main>
+    <!-- Présentation lisible sans JavaScript (moteurs de recherche) ; main.js la place au-dessus du pied de l'assistant. -->
+    <section id="presentation" class="presentation">
+      <h2>Simulateur de rentabilité de panneaux solaires</h2>
+      <p>Solarr calcule, heure par heure et avec vos vraies mesures, ce que produisent vos panneaux solaires et ce
+        qu'ils vous rapportent : <b>rendement</b>, <b>autoconsommation</b>, <b>autosuffisance</b>, <b>économies</b> et
+        <b>retour sur investissement</b>. Il simule aussi un <b>agrandissement</b> de l'installation ou l'ajout d'une
+        <b>batterie</b>. Les kWh évités sont comptés au prix de votre contrat (Base, HP/HC, Tempo…). Gratuit, sans
+        publicité et sans inscription.</p>
+      <h3>Questions fréquentes</h3>
+      <details>
+        <summary>Mes panneaux solaires sont-ils rentables ?</summary>
+        <p>Solarr compte chaque kWh produit et consommé sur place au prix de votre contrat à cette heure-là, ajoute la
+          vente du surplus, et en déduit les économies par an et la date à laquelle les panneaux sont remboursés.</p>
+      </details>
+      <details>
+        <summary>Une batterie serait-elle rentable chez moi ?</summary>
+        <p>L'onglet <i>Batterie</i> refait la même année avec une batterie (capacité, coût, puissance, rendement, durée
+          de vie) : gain par an, remboursement, cycles et coût du kWh rendu.</p>
+      </details>
+      <details>
+        <summary>Faut-il ajouter des panneaux ?</summary>
+        <p>L'onglet <i>Agrandissement</i> refait la même année avec une puissance plus grande, avec ou sans batterie, et
+          indique le gain par an et la durée de remboursement de l'ajout.</p>
+      </details>
+      <details>
+        <summary>Quelles mesures faut-il ?</summary>
+        <p>Un compteur de la production des panneaux (par exemple suivi par Home Assistant) et, pour l'autoconsommation
+          et les économies, l'injection et l'achat au réseau : compteurs de Home Assistant ou courbe du compteur Linky.
+          D'autres mesures (onduleur…) peuvent être rassemblées dans un fichier <b>solarr.csv</b>.</p>
+      </details>
+      <details>
+        <summary>Mes données sont-elles envoyées quelque part ?</summary>
+        <p>Non. Le calcul se fait dans votre navigateur : les fichiers ne sont envoyés à aucun serveur et le site ne
+          mesure pas son audience.</p>
+      </details>
+    </section>
   </body>
 </html>

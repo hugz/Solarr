@@ -17,11 +17,11 @@ import { mettreAJour } from "./maj-donnees.mjs";
 const RACINE = fileURLToPath(new URL("..", import.meta.url));
 const INTERVALLE = 6 * 3600 * 1000;
 // Seuls ces fichiers et dossiers du dépôt sont publiés (jamais tests/, outils/, .git…)
-const PUBLICS = new Set(["index.html", "a-propos.html", "LICENSE", "app", "moteur", "offres", "tarifs", "css", "assets", "prompts"]);
+const PUBLICS = new Set(["index.html", "a-propos.html", "sitemap.xml", "LICENSE", "app", "moteur", "offres", "tarifs", "css", "assets", "prompts"]);
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2",
-  ".txt": "text/plain; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8", ".xml": "application/xml; charset=utf-8",
 };
 
 const option = (nom, defaut) => {
